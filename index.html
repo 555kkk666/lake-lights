@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1029">
+<title>星湖拾光 · A Lake of Little Lights</title>
+<style>
+:root{color-scheme:dark;--ink:#eefafa;--muted:#b3c4d9;--mint:#b9f3e6;--gold:#f5d59b}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090e25}
+body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none}
+button{font:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:2px solid #f4dda8;outline-offset:5px}button:active{transform:scale(.97)}
+[hidden]{display:none!important}canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none;outline:none}
+.topbar{position:fixed;z-index:2;top:max(22px,env(safe-area-inset-top));left:max(26px,env(safe-area-inset-left));right:max(26px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;gap:12px}
+.brand{padding:5px 0;text-shadow:0 2px 20px #09152e}.brand strong{display:block;font-family:"Songti SC","STSong",serif;font-weight:400;font-size:21px;letter-spacing:5px}.brand small{display:block;color:#a6bfd0;font-size:9px;letter-spacing:3px;margin-top:8px}
+.right{display:flex;gap:10px;align-items:flex-start}.glass{border:1px solid #c4e8ff26;background:linear-gradient(140deg,#263c565c,#10172b80);box-shadow:0 8px 35px #04091a25,inset 0 1px #ffffff0a;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.hud{display:flex;gap:0;border-radius:16px;padding:12px 4px;min-height:72px}.metric{padding:0 18px;min-width:78px;border-right:1px solid #d7ecff14}.metric:last-child{border:0}.metric label{display:block;color:var(--muted);font-size:10px;letter-spacing:2px;margin-bottom:5px}.metric strong{font-size:22px;line-height:1;font-weight:400;font-variant-numeric:tabular-nums}.metric .lives{font-size:19px;letter-spacing:3px;color:#f1c3ca;white-space:nowrap}
+.controls{display:flex;gap:8px;pointer-events:auto}.icon-button{width:46px;height:46px;border-radius:50%;color:#e1eeee;display:grid;place-items:center;transition:background .2s}.icon-button:hover{background:#435c7277}.icon-button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.overlay{position:fixed;z-index:4;inset:0;display:flex;align-items:center;justify-content:center;padding:104px 22px 32px;background:radial-gradient(ellipse at center,#10132933,transparent 70%);overflow:auto}
+.panel{width:min(440px,100%);text-align:center;padding:30px 32px 28px;border:1px solid #bdddf52b;border-radius:28px;background:linear-gradient(155deg,#172a416e,#171b367d);box-shadow:0 25px 100px #030a2533,inset 0 1px #e9f4ff13;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.emblem{width:68px;height:52px;margin:0 auto 13px;color:#c3eedf;filter:drop-shadow(0 0 12px #7eeedb50)}
+.eyebrow{margin:0 0 12px;color:#b3d4dd;font-size:10px;letter-spacing:4px}h1,h2{font-family:"Songti SC","STSong","SimSun",serif;font-weight:400;margin:0}h1{font-size:clamp(39px,7vw,57px);letter-spacing:9px;text-indent:9px;text-shadow:0 0 35px #acf6ed44}h2{font-size:34px;letter-spacing:6px}.subtitle{color:#d0d7e3;font-family:serif;letter-spacing:3px;font-size:14px;margin:15px 0 25px}.rule{width:54px;height:1px;background:linear-gradient(90deg,transparent,#cfe8df,transparent);margin:20px auto}
+.instructions{font-size:12px;line-height:1.95;color:#becddd;margin:0 0 24px}.instructions b{font-weight:400;color:#e7deba}.primary{display:block;width:100%;min-height:48px;border:1px solid #d5f7e775;border-radius:12px;background:linear-gradient(120deg,#bce8dc,#d5e2d2);color:#193b43;font-size:14px;letter-spacing:4px;box-shadow:0 5px 30px #87e1db20;transition:filter .2s,transform .2s}.primary:hover{filter:brightness(1.1)}.footnote{font-size:10px;letter-spacing:2px;color:#a8b9cb;margin:17px 0 0}.result{display:flex;justify-content:center;gap:52px;margin:29px 0}.result strong{display:block;font-family:Georgia,serif;font-size:39px;color:#e6e8ce;font-weight:400}.result span{display:block;font-size:11px;color:var(--muted);margin-top:8px;letter-spacing:2px}
+.bottom{position:fixed;z-index:2;bottom:max(22px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(275px,72vw);text-align:center;pointer-events:none}.progress-label{display:flex;justify-content:space-between;font-size:10px;letter-spacing:2px;color:#c5d4e2;margin-bottom:9px}.progress-track{height:3px;background:#b0d8ef20;border-radius:3px;overflow:hidden}.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#8ed9d6,#e6bfdf);box-shadow:0 0 9px #afe3e9;transition:width .25s}.hint{font-size:10px;color:#a1b7ce;letter-spacing:1px;margin:10px 0 0}
+.toast{position:fixed;z-index:3;top:25%;left:50%;transform:translate(-50%,8px);opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;color:#e3fff5;font-family:serif;font-size:23px;letter-spacing:5px;text-shadow:0 0 18px #a6e6e9;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:600px){.topbar{top:max(14px,env(safe-area-inset-top));left:14px;right:14px}.brand{display:none}.right{width:100%;justify-content:space-between;gap:8px}.hud{padding:10px 1px;min-height:64px;border-radius:14px}.metric{padding:0 10px;min-width:58px}.metric strong{font-size:20px}.metric .lives{font-size:16px;letter-spacing:1px}.controls{gap:6px}.icon-button{width:44px;height:44px}.panel{padding:24px 24px 23px}.overlay{padding-top:100px}.bottom{bottom:max(18px,env(safe-area-inset-bottom))}.toast{top:23%;font-size:20px}}
+@media(max-height:560px){.brand small{display:none}.overlay{padding:82px 16px 12px}.panel{padding:17px 24px;max-width:470px}.emblem,.rule,.footnote{display:none}h1{font-size:35px}h2{font-size:28px}.eyebrow{margin-bottom:7px}.subtitle{margin:9px 0}.instructions{margin-bottom:12px;line-height:1.7}.result{margin:14px 0}.result strong{font-size:30px}.bottom{bottom:12px}.hint{display:none}.toast{top:28%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="lake" tabindex="0" aria-label="星湖拾光游戏区域，使用方向键或 WASD 驾驶小舟，P 暂停">浏览器需要支持 Canvas 才能游玩。</canvas>
+<header class="topbar">
+ <div class="brand"><strong>星湖拾光</strong><small>A LAKE OF LITTLE LIGHTS</small></div>
+ <div class="right">
+  <div class="hud glass" aria-label="游戏数据">
+   <div class="metric"><label>分数</label><strong id="score">0</strong></div>
+   <div class="metric"><label>星光</label><strong id="stars">0</strong></div>
+   <div class="metric"><label>生命</label><strong id="life" class="lives" aria-label="3 点生命">♡♡♡</strong></div>
+  </div>
+  <div class="controls">
+   <button id="pauseButton" class="icon-button glass" title="暂停 / 继续（P）" aria-label="暂停游戏" hidden><svg viewBox="0 0 24 24"><path id="pauseIcon" d="M8 5v14M16 5v14"/></svg></button>
+   <button id="soundButton" class="icon-button glass" title="开启 / 关闭声音" aria-label="静音" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M11 4 6 8H3v8h3l5 4Z"/><path id="soundIcon" d="M15 8q5 4 0 8M18 5q8 7 0 14"/></svg></button>
+  </div>
+ </div>
+</header>
+<section id="startScreen" class="overlay" role="dialog" aria-modal="true" aria-labelledby="title">
+ <div class="panel">
+  <svg class="emblem" viewBox="0 0 80 60" fill="none" stroke="currentColor" stroke-width="1"><path d="M40 50C19 37 28 16 40 5c12 11 21 32 0 45Z"/><path d="M40 50C13 51 8 30 8 21c17 0 31 9 32 29ZM40 50c27 1 32-20 32-29-17 0-31 9-32 29Z"/><path d="M40 50C20 60 5 47 2 38c15-3 28 0 38 12Zm0 0c20 10 35-3 38-12-15-3-28 0-38 12Z"/><path d="M27 56h26"/></svg>
+  <p class="eyebrow">A LAKE OF LITTLE LIGHTS</p><h1 id="title">星湖拾光</h1>
+  <p class="subtitle">借一叶小舟，拾满湖星河。</p><div class="rule"></div>
+  <p class="instructions">移动鼠标 · 指尖轻划 · WASD / 方向键<br>拾取星光，避开暗礁与漩涡<br><b>每拾满 10 颗星，唤醒一朵光莲</b></p>
+  <button id="startButton" class="primary">启 程 &nbsp; →</button><p class="footnote">P 暂停 · 戴上耳机，听见微光</p>
+ </div>
+</section>
+<section id="pauseScreen" class="overlay" role="dialog" aria-modal="true" aria-labelledby="pauseTitle" hidden><div class="panel"><p class="eyebrow">A MOMENT OF STILLNESS</p><h2 id="pauseTitle">让星光稍候</h2><p class="subtitle">湖风未停，小舟等你。</p><div class="rule"></div><button id="resumeButton" class="primary">继 续 航 行</button><p class="footnote">按 P 也可以继续</p></div></section>
+<section id="endScreen" class="overlay" role="dialog" aria-modal="true" aria-labelledby="endTitle" hidden><div class="panel"><p class="eyebrow">EVERY LIGHT IS A MEMORY</p><h2 id="endTitle">今夜，满载星光</h2><p class="subtitle">拾起的微光，都会记得你。</p><div class="result"><div><strong id="finalScore">0</strong><span>最终分数</span></div><div><strong id="finalStars">0</strong><span>收集星光</span></div></div><button id="restartButton" class="primary">再 赴 星 湖 &nbsp; →</button></div></section>
+<div id="bottom" class="bottom" hidden><div class="progress-label"><span>光 莲 绽 放</span><span id="lotusCount">0 / 10</span></div><div class="progress-track"><div id="progress" class="progress-fill"></div></div><p class="hint">追随微光 · 留心湖面的暗涌</p></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+// 所有尺寸均为 CSS 像素；DPR 只用于最终画布。逻辑、绘制和输入分别管理。
+const canvas=document.getElementById('lake'), ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id), TAU=Math.PI*2;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), rand=(a,b)=>a+Math.random()*(b-a);
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W=innerWidth,H=innerHeight,DPR=1,horizon=H*.39,lakeTop=0,bottom=0,lastTime=0,ambient=0;
+let skyCache,skyStars=[],mountains=[],glows={};
+const G={state:'start',score:0,count:0,lives:3,time:0,difficulty:0,starTimer:.5,reefTimer:2.5,vortexTimer:6,shake:0,flash:0,toastTime:0,trail:0,wake:0};
+const boat={x:W*.5,y:H*.76,vx:0,vy:0,kx:0,ky:0,r:15,invincible:0,angle:0};
+const input={x:boat.x,y:boat.y,active:false,pointerId:null,keys:new Set()};
+const fragments=[],hazards=[],blooms=[],labels=[],ripples=[],particles=[],particlePool=[];
+const MAX_PARTICLES=480;
+for(let i=0;i<MAX_PARTICLES;i++)particlePool.push({});
+const entityPool={star:[],reef:[],vortex:[]};
+let audio=null,master=null,muted=false,voices=0;
+
+// 声音只在真实点击、触摸或键盘操作后创建，浏览器不支持时静默降级。
+function unlockAudio(){
+ if(muted)return;
+ try{if(!audio){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audio=new AC();master=audio.createGain();master.gain.value=.18;master.connect(audio.destination);}if(audio.state==='suspended')audio.resume().catch(()=>{});}catch(e){audio=null;}
+}
+function tone(freq,duration=.35,type='sine',delay=0,volume=.5){
+ if(muted||!audio||audio.state!=='running'||voices>=20)return;
+ const osc=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime+delay;
+ osc.type=type;osc.frequency.setValueAtTime(freq,t);gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(volume,t+.02);gain.gain.exponentialRampToValueAtTime(.001,t+duration);
+ osc.connect(gain);gain.connect(master);voices++;osc.onended=()=>{osc.disconnect();gain.disconnect();voices--;};osc.start(t);osc.stop(t+duration+.02);
+}
+function sound(kind){if(kind==='star'){tone(523.25*Math.pow(2,(G.count%5)*2/12),.38);tone(1046.5,.25,'sine',.035,.12);}else if(kind==='hit'){tone(130,.25,'triangle',0,.4);tone(98,.35,'sine',.06,.3);}else{[261.63,329.63,392,523.25,783.99].forEach((f,i)=>tone(f,.85,'sine',i*.065,.32));}}
+
+function updateHUD(){
+ $('score').textContent=G.score;$('stars').textContent=G.count;$('life').textContent='♥'.repeat(G.lives)+'♡'.repeat(3-G.lives);$('life').setAttribute('aria-label',G.lives+' 点生命');
+ $('lotusCount').textContent=(G.count%10)+' / 10';$('progress').style.width=(G.count%10)*10+'%';
+}
+function resetInput(){input.keys.clear();input.active=false;input.pointerId=null;input.x=boat.x;input.y=boat.y;boat.vx=boat.vy=0;}
+function changeState(state){
+ G.state=state;resetInput();lastTime=performance.now();
+ $('startScreen').hidden=state!=='start';$('pauseScreen').hidden=state!=='paused';$('endScreen').hidden=state!=='gameover';
+ $('pauseButton').hidden=state==='start'||state==='gameover';$('bottom').hidden=state==='start'||state==='gameover';
+ $('pauseIcon').setAttribute('d',state==='paused'?'M8 5 19 12 8 19Z':'M8 5v14M16 5v14');$('pauseButton').setAttribute('aria-label',state==='paused'?'继续游戏':'暂停游戏');
+ if(state==='gameover'){$('finalScore').textContent=G.score;$('finalStars').textContent=G.count;$('restartButton').focus({preventScroll:true});}
+ else if(state==='paused')$('resumeButton').focus({preventScroll:true});
+ else if(state==='playing')canvas.focus({preventScroll:true});
+}
+function recycle(array,i){const e=array[i];entityPool[e.type].push(e);array[i]=array[array.length-1];array.pop();}
+function startGame(){
+ while(fragments.length)recycle(fragments,fragments.length-1);while(hazards.length)recycle(hazards,hazards.length-1);
+ while(particles.length)particlePool.push(particles.pop());ripples.length=blooms.length=labels.length=0;
+ Object.assign(G,{score:0,count:0,lives:3,time:0,difficulty:0,starTimer:.9,reefTimer:2.6,vortexTimer:7,shake:0,flash:0,toastTime:0,trail:0,wake:0});
+ Object.assign(boat,{x:W*.5,y:lakeTop+(bottom-lakeTop)*.6,vx:0,vy:0,kx:0,ky:0,invincible:0,angle:0});
+ $('toast').classList.remove('show');changeState('playing');updateHUD();unlockAudio();
+ for(let i=0;i<5;i++){const a=i*TAU/5;spawn('star',{x:clamp(boat.x+Math.cos(a)*85,25,W-25),y:clamp(boat.y+Math.sin(a)*75,lakeTop+12,bottom-12)});}
+}
+function togglePause(){if(G.state==='playing')changeState('paused');else if(G.state==='paused'){unlockAudio();changeState('playing');}}
+function showToast(text){$('toast').textContent=text;$('toast').classList.add('show');G.toastTime=2.7;}
+
+// 固定上限的粒子对象池；活动数组使用尾交换回收，不产生每帧临时数组。
+function particle(x,y,vx,vy,color,life,size){
+ const p=particlePool.pop();if(!p)return;Object.assign(p,{x,y,vx,vy,color,life,maxLife:life,size});particles.push(p);
+}
+function burst(x,y,n,color,speed=100){for(let i=0;i<n;i++){const a=rand(0,TAU),v=rand(speed*.15,speed);particle(x,y,Math.cos(a)*v,Math.sin(a)*v*.7,color,rand(.45,1.25),rand(1,3));}}
+function ripple(x,y,r=8,color='151,224,229'){if(ripples.length>=45)ripples.shift();ripples.push({x,y,r,age:0,life:1.4,color});}
+function label(x,y,text,color='#ddfff1'){if(labels.length>=12)labels.shift();labels.push({x,y,text,color,age:0});}
+function spawn(type,position){
+ const r=type==='star'?10:type==='reef'?rand(19,28):rand(29,39);
+ let p=position,found=!!position;
+ if(!p)for(let t=0;t<35;t++){
+  p={x:rand(30,Math.max(31,W-30)),y:rand(lakeTop+18,Math.max(lakeTop+19,bottom-18))};
+  const safe=type==='star'?42:Math.min(140,(bottom-lakeTop)*.45);
+  if(distance(p,boat)<safe+r)continue;
+  if(hazards.some(h=>distance(p,h)<r+h.r+38))continue;
+  if(type!=='star'&&fragments.some(s=>distance(p,s)<r+30))continue;
+  if(type==='star'&&fragments.some(s=>distance(p,s)<30))continue;
+  found=true;break;
+ }
+ if(!found)return false;
+ const e=entityPool[type].pop()||{};
+ Object.assign(e,{type,x:p.x,y:p.y,r,age:0,life:type==='star'?18:type==='reef'?30:23,phase:rand(0,TAU),spin:rand(-.4,.4),vx:rand(-3,3),vy:rand(-1,2)});
+ if(type==='reef'){if(!e.points)e.points=new Array(9);for(let i=0;i<9;i++)e.points[i]=rand(.7,1.15);}
+ (type==='star'?fragments:hazards).push(e);return true;
+}
+function lotus(){
+ const radius=clamp(Math.min(W*.44,(bottom-lakeTop)*.66),105,215);
+ blooms.push({x:boat.x,y:boat.y,age:0,r:radius});if(blooms.length>3)blooms.shift();
+ let cleared=0;
+ for(let i=hazards.length-1;i>=0;i--)if(distance(boat,hazards[i])<radius+hazards[i].r){burst(hazards[i].x,hazards[i].y,15,'aqua',90);recycle(hazards,i);cleared++;}
+ const bonus=100+cleared*25;G.score+=bonus;G.flash=reduced?.025:.15;
+ burst(boat.x,boat.y,reduced?45:110,'aqua',210);burst(boat.x,boat.y,45,'pink',165);ripple(boat.x,boat.y,35,'220,182,239');
+ label(boat.x,boat.y-42,'光莲 +'+bonus,'#f6d8f5');showToast('光莲绽放 · +'+bonus);sound('lotus');
+}
+function collect(i){const s=fragments[i];burst(s.x,s.y,16,'gold',100);ripple(s.x,s.y);label(s.x,s.y-15,'+10');recycle(fragments,i);G.count++;G.score+=10;sound('star');if(G.count%10===0)lotus();updateHUD();}
+function damage(h){
+ if(boat.invincible>0||G.state!=='playing')return;
+ G.lives--;boat.invincible=1.6;G.shake=reduced?0:.2;G.flash=reduced?0:.045;
+ let dx=boat.x-h.x,dy=boat.y-h.y,d=Math.hypot(dx,dy);if(d<.01){dx=0;dy=1;d=1;}
+ const force=h.type==='vortex'?470:270;boat.kx=dx/d*force;boat.ky=dy/d*force;input.active=false;
+ burst(boat.x,boat.y,24,'pink',160);ripple(boat.x,boat.y,22,'234,163,202');sound('hit');updateHUD();
+ if(G.lives===0)changeState('gameover');
+}
+function updateEffects(dt){
+ for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.life-=dt;if(p.life<=0){particlePool.push(p);particles[i]=particles[particles.length-1];particles.pop();continue;}p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.exp(-1.4*dt);p.vy*=Math.exp(-1.4*dt);}
+ for(let i=ripples.length-1;i>=0;i--){ripples[i].age+=dt;if(ripples[i].age>ripples[i].life)ripples.splice(i,1);}
+ for(let i=blooms.length-1;i>=0;i--){blooms[i].age+=dt;if(blooms[i].age>2.6)blooms.splice(i,1);}
+ for(let i=labels.length-1;i>=0;i--){labels[i].age+=dt;labels[i].y-=22*dt;if(labels[i].age>1.1)labels.splice(i,1);}
+ G.flash=Math.max(0,G.flash-dt*.3);G.shake=Math.max(0,G.shake-dt);
+ if(G.toastTime>0){G.toastTime-=dt;if(G.toastTime<=0)$('toast').classList.remove('show');}
+}
+function update(dt){
+ if(G.state!=='playing')return;
+ G.time+=dt;G.difficulty=Math.min(8,G.score/420);boat.invincible=Math.max(0,boat.invincible-dt);
+ let ax=(input.keys.has('KeyD')||input.keys.has('ArrowRight')?1:0)-(input.keys.has('KeyA')||input.keys.has('ArrowLeft')?1:0);
+ let ay=(input.keys.has('KeyS')||input.keys.has('ArrowDown')?1:0)-(input.keys.has('KeyW')||input.keys.has('ArrowUp')?1:0);
+ let targetVx=0,targetVy=0;
+ if(ax||ay){const n=Math.hypot(ax,ay);targetVx=ax/n*300;targetVy=ay/n*300;input.active=false;}
+ else if(input.active){const dx=input.x-boat.x,dy=input.y-boat.y,d=Math.hypot(dx,dy),speed=Math.min(300,d*6);if(d>1){targetVx=dx/d*speed;targetVy=dy/d*speed;}}
+ const smooth=1-Math.exp(-10*dt);boat.vx+=(targetVx-boat.vx)*smooth;boat.vy+=(targetVy-boat.vy)*smooth;
+ let pullX=0,pullY=0;
+ for(const h of hazards)if(h.type==='vortex'&&h.age>.95&&boat.invincible<=0){const dx=h.x-boat.x,dy=h.y-boat.y,d=Math.hypot(dx,dy),reach=h.r*2.7;if(d<reach&&d>1){const pull=(1-d/reach)*65;pullX+=dx/d*pull;pullY+=dy/d*pull;}}
+ boat.x=clamp(boat.x+(boat.vx+boat.kx+pullX)*dt,22,W-22);boat.y=clamp(boat.y+(boat.vy+boat.ky+pullY)*dt,lakeTop,bottom);
+ boat.kx*=Math.exp(-4*dt);boat.ky*=Math.exp(-4*dt);boat.angle+=(clamp(boat.vx*.0008,-.25,.25)-boat.angle)*(1-Math.exp(-6*dt));
+ G.trail+=dt;G.wake+=dt;
+ if(G.trail>.035){G.trail=0;if(Math.hypot(boat.vx,boat.vy)>12){particle(boat.x+rand(-12,12),boat.y+9,-boat.vx*.12+rand(-8,8),-boat.vy*.12+16,'aqua',rand(.4,.8),rand(1,2));}}
+ if(G.wake>.19){G.wake=0;ripple(boat.x,boat.y+10,12);}
+ G.starTimer-=dt;G.reefTimer-=dt;G.vortexTimer-=dt;
+ if(G.starTimer<=0){G.starTimer=Math.max(.45,1.15-G.difficulty*.08);if(fragments.length<22)spawn('star');}
+ const density=clamp(W*(bottom-lakeTop)/210000,.6,1.65);
+ if(G.reefTimer<=0){G.reefTimer=Math.max(1.6,4.5-G.difficulty*.3);if(hazards.filter(h=>h.type==='reef').length<Math.min(12,Math.ceil((3+G.difficulty)*density)))spawn('reef');}
+ if(G.vortexTimer<=0){G.vortexTimer=Math.max(3,8-G.difficulty*.45);if(hazards.filter(h=>h.type==='vortex').length<Math.min(6,Math.ceil((1+G.difficulty*.45)*density)))spawn('vortex');}
+ for(const list of [fragments,hazards])for(let i=list.length-1;i>=0;i--){const e=list[i];e.age+=dt;e.x+=e.vx*dt;e.y+=e.vy*dt;if(e.age>=e.life||e.x<-e.r||e.x>W+e.r||e.y>H+e.r||e.y<lakeTop-e.r)recycle(list,i);}
+ // 先收集并清场，再判断伤害，光莲可以救下即将碰撞的小舟。
+ for(let i=fragments.length-1;i>=0;i--)if(distance(boat,fragments[i])<boat.r+fragments[i].r)collect(i);
+ for(const h of hazards){if(h.age<.95)continue;const hitRadius=h.type==='reef'?h.r*.77: h.r*.34;if(distance(boat,h)<boat.r+hitRadius){damage(h);if(G.state!=='playing')break;}}
+ if(G.state==='playing')updateEffects(dt);
+}
+
+// 背景纹理和径向辉光预烘焙到离屏画布，避免每帧大量 shadowBlur。
+function makeGlow(color){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,color);g.addColorStop(.18,color);g.addColorStop(1,'transparent');x.fillStyle=g;x.fillRect(0,0,128,128);return c;}
+function glow(x,y,r,color,alpha=1){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=alpha;ctx.drawImage(glows[color],x-r,y-r,r*2,r*2);ctx.restore();}
+function ellipse(x,y,rx,ry,color){ctx.beginPath();ctx.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,TAU);ctx.fillStyle=color;ctx.fill();}
+function buildBackground(){
+ skyCache=document.createElement('canvas');skyCache.width=Math.ceil(W*DPR);skyCache.height=Math.ceil(H*DPR);const b=skyCache.getContext('2d');b.scale(DPR,DPR);
+ const sky=b.createLinearGradient(0,0,W*.3,H);sky.addColorStop(0,'#070e27');sky.addColorStop(.34,'#272243');sky.addColorStop(.55,'#233b50');sky.addColorStop(1,'#08172d');b.fillStyle=sky;b.fillRect(0,0,W,H);
+ for(let i=0;i<18;i++){const x=rand(-W*.2,W*1.2),y=rand(-H*.2,H*.65),r=rand(W*.12,W*.4),g=b.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,i%2?'#8b63990a':'#537ea90b');g.addColorStop(1,'transparent');b.fillStyle=g;b.fillRect(0,0,W,H);}
+ // 极细的纸纹让渐变更接近水彩；只在窗口变化时生成。
+ for(let i=0;i<Math.min(24000,W*H/35);i++){b.fillStyle=Math.random()>.5?'#e6deff06':'#02091a0a';b.fillRect(rand(0,W),rand(0,H),rand(.5,1.6),rand(.5,1.5));}
+ skyStars=Array.from({length:Math.min(200,Math.floor(W*H/4700)+55)},()=>({x:Math.random(),y:Math.random()*.40,r:rand(.45,1.65),p:rand(0,TAU),speed:rand(.25,.9)}));
+ mountains=Array.from({length:3},(_,l)=>Array.from({length:15},(_,i)=>({x:(i/14)*1.3-.15,y:horizon-H*(.12-l*.034)-rand(0,H*(.05-l*.012))})));
+}
+function resize(){
+ const oldW=W,oldTop=lakeTop,oldBottom=bottom;W=innerWidth;H=innerHeight;DPR=Math.min(devicePixelRatio||1,2);horizon=Math.max(H*.38,Math.min(105,H*.4));lakeTop=horizon+30;bottom=Math.max(lakeTop+25,H-48);
+ canvas.width=Math.round(W*DPR);canvas.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);
+ if(oldBottom>oldTop){const mapY=y=>clamp(lakeTop+(y-oldTop)/(oldBottom-oldTop)*(bottom-lakeTop),lakeTop,bottom);
+  for(const group of [[boat],fragments,hazards,particles,ripples,blooms,labels])for(const e of group){e.x=clamp(e.x/oldW*W,20,W-20);e.y=mapY(e.y);}
+  input.x=clamp(input.x/oldW*W,22,W-22);input.y=mapY(input.y);
+ }else{boat.x=W*.5;boat.y=lakeTop+(bottom-lakeTop)*.89;input.x=boat.x;input.y=boat.y;}
+ buildBackground();
+}
+function drawMountain(points,layer,reflection=false){
+ const shift=(boat.x/W-.5)*(layer+1)*(reduced?0:9);
+ ctx.beginPath();ctx.moveTo(-W*.2,reflection?horizon:H);
+ for(let i=0;i<points.length;i++){const p=points[i],x=p.x*W+shift,y=reflection?horizon+(horizon-p.y)*.65:p.y;
+  if(i===0)ctx.lineTo(x,y);else{const prev=points[i-1],px=prev.x*W+shift,py=reflection?horizon+(horizon-prev.y)*.65:prev.y;ctx.bezierCurveTo(px+(x-px)*.4,py,px+(x-px)*.6,y,x,y);}}
+ ctx.lineTo(W*1.2,reflection?horizon:H);ctx.lineTo(-W*.2,reflection?horizon:H);ctx.closePath();
+ ctx.fillStyle=reflection?['#152b4070','#17294180','#13243980'][layer]:['#38354f','#242d46','#172b40'][layer];ctx.fill();
+}
+function drawBackground(){
+ ctx.drawImage(skyCache,0,0,W,H);const t=ambient;
+ glow(W*.70,H*.18,W*.3,'pink',.035+Math.min(.07,G.score/30000));
+ for(const s of skyStars){const a=.33+.28*Math.sin(t*s.speed+s.p);ctx.globalAlpha=a;ctx.fillStyle='#d8e9f3';ctx.beginPath();ctx.arc(s.x*W,s.y*H,s.r,0,TAU);ctx.fill();if(s.r>1.35){ctx.fillRect(s.x*W-3,s.y*H-.35,6,.7);ctx.fillRect(s.x*W-.35,s.y*H-3,.7,6);}}
+ ctx.globalAlpha=1;
+ const mx=W*.78,my=H*.16,mr=Math.min(W,H)*.034;
+ glow(mx,my,mr*5,'gold',.18);ellipse(mx,my,mr,mr,'#e2e3d1');ellipse(mx-mr*.37,my-mr*.25,mr*.84,mr*.84,'#292944');
+ for(let l=0;l<3;l++)drawMountain(mountains[l],l);
+ const lake=ctx.createLinearGradient(0,horizon,0,H);lake.addColorStop(0,'#294453');lake.addColorStop(.22,'#183649');lake.addColorStop(.65,'#10253c');lake.addColorStop(1,'#0b182e');ctx.fillStyle=lake;ctx.fillRect(0,horizon,W,H-horizon);
+ ctx.save();ctx.beginPath();ctx.rect(0,horizon,W,H-horizon);ctx.clip();for(let l=0;l<3;l++)drawMountain(mountains[l],l,true);
+ glow(W*.48,horizon+40,W*.6,'aqua',.055+Math.min(.09,G.score/23000));
+ for(let i=0;i<55;i++){const f=i/55,y=horizon+f*(H-horizon),x=mx+Math.sin(i*2.4+t*.5)*(10+f*28),len=(6+f*63)*(1+.5*Math.sin(i*2.1+t));ctx.strokeStyle='rgba(218,221,188,'+((1-f)*.09)+')';ctx.lineWidth=1+f;ctx.beginPath();ctx.moveTo(x-len/2,y);ctx.lineTo(x+len/2,y);ctx.stroke();}
+ for(let i=0;i<skyStars.length;i+=3){const s=skyStars[i],y=horizon+(1-s.y/.4)*(H-horizon)*.94,x=s.x*W+Math.sin(t+i)*4;ctx.fillStyle='rgba(174,207,228,'+(.07+.045*Math.sin(t+s.p))+')';ctx.fillRect(x-3,y,6+Math.sin(i)*3,1);}
+ for(let i=0;i<38;i++){const f=i/38,y=horizon+10+Math.pow(f,1.5)*(H-horizon),x=(Math.sin(i*19.34)*.5+.5)*W+Math.sin(t*.25+i)*12,len=20+f*130;ctx.strokeStyle='rgba(151,192,209,'+(.028+f*.025)+')';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(x-len/2,y);ctx.quadraticCurveTo(x,y+Math.sin(t*.6+i)*2,x+len/2,y);ctx.stroke();}
+ ctx.restore();
+ // 岸线薄雾与近景水草，形成前后层次。
+ const mist=ctx.createLinearGradient(0,horizon-8,0,horizon+48);mist.addColorStop(0,'transparent');mist.addColorStop(.25,'#9db4ca16');mist.addColorStop(1,'transparent');ctx.fillStyle=mist;ctx.fillRect(0,horizon-8,W,56);
+ for(let side=0;side<2;side++){ctx.save();ctx.translate(side?W:0,H+10);ctx.scale(side?-1:1,1);ctx.strokeStyle='#183644';ctx.lineWidth=2;for(let i=0;i<11;i++){const x=i*8,h=27+Math.sin(i*3.7)*20;ctx.beginPath();ctx.moveTo(x,0);ctx.quadraticCurveTo(x+9,-h*.5,x+14+Math.sin(t*.7+i)*2,-h);ctx.stroke();}ctx.restore();}
+ for(let i=0;i<15;i++){const x=(Math.sin(i*7.1)*.5+.5)*W+Math.sin(t*.3+i)*14,y=horizon+Math.sin(i*2.8)*30+15+Math.cos(t*.4+i)*9;glow(x,y,5,'gold',.12+.08*Math.sin(t+i));}
+}
+function drawRipples(){for(const r of ripples){const f=r.age/r.life;ctx.strokeStyle='rgba('+r.color+','+((1-f)*.23)+')';ctx.lineWidth=.8;ctx.beginPath();ctx.ellipse(r.x,r.y,r.r+f*38,(r.r+f*38)*.30,0,0,TAU);ctx.stroke();}}
+function drawStar(s){
+ const fade=Math.min(1,s.age*3,(s.life-s.age)/2),pulse=1+Math.sin(ambient*2.7+s.phase)*.13,y=s.y+Math.sin(ambient*1.6+s.phase)*3;
+ glow(s.x,y,25*pulse,'gold',fade*.35);ellipse(s.x,s.y+17,12*pulse,2,'rgba(240,216,151,'+fade*.1+')');
+ ctx.save();ctx.translate(s.x,y);ctx.rotate(s.phase+G.time*.35);ctx.globalAlpha=fade;ctx.fillStyle='#fff1ba';ctx.shadowColor='#eacd86';ctx.shadowBlur=8;ctx.beginPath();
+ for(let i=0;i<8;i++){const a=i*Math.PI/4,r=i%2?3:10*pulse;const x=Math.cos(a)*r,yy=Math.sin(a)*r;if(!i)ctx.moveTo(x,yy);else ctx.lineTo(x,yy);}ctx.closePath();ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#fffbe8';ctx.beginPath();ctx.arc(0,0,2,0,TAU);ctx.fill();ctx.restore();
+ for(let i=0;i<3;i++){const a=ambient*.65+s.phase+i*TAU/3;ellipse(s.x+Math.cos(a)*18,y+Math.sin(a)*12,1,1,'rgba(251,235,177,'+fade*.6+')');}
+}
+function drawHazard(h){
+ const fade=Math.min(1,h.age/1.2,(h.life-h.age)/2);
+ ctx.save();ctx.translate(h.x,h.y);ctx.globalAlpha=fade;
+ if(h.age<.95){ctx.strokeStyle='#be9fbd';ctx.lineWidth=1;ctx.setLineDash([3,7]);ctx.beginPath();ctx.ellipse(0,0,h.r+12,h.r*.6+8,0,0,TAU);ctx.stroke();ctx.setLineDash([]);}
+ if(h.type==='reef'){
+  ellipse(0,h.r*.40,h.r*1.2,h.r*.32,'#0b1d3180');ctx.strokeStyle='#91b6c52e';ctx.beginPath();ctx.ellipse(0,h.r*.25,h.r*1.45,h.r*.48,0,0,TAU);ctx.stroke();
+  const g=ctx.createLinearGradient(-h.r,-h.r,h.r,h.r);g.addColorStop(0,'#3d5366');g.addColorStop(.5,'#213248');g.addColorStop(1,'#15283c');ctx.fillStyle=g;ctx.strokeStyle='#84b9cd75';ctx.lineWidth=1;ctx.beginPath();
+  for(let i=0;i<9;i++){const a=i/9*TAU,x=Math.cos(a)*h.r*h.points[i],y=Math.sin(a)*h.r*h.points[i]*.76;if(!i)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.strokeStyle='#a1b7c632';ctx.beginPath();ctx.moveTo(-h.r*.55,-h.r*.35);ctx.lineTo(-h.r*.08,-h.r*.7);ctx.lineTo(h.r*.12,h.r*.05);ctx.lineTo(h.r*.7,h.r*.4);ctx.stroke();
+ }else{
+  const dark=ctx.createRadialGradient(0,0,2,0,0,h.r*1.5);dark.addColorStop(0,'#080d23d9');dark.addColorStop(.5,'#332a5060');dark.addColorStop(1,'transparent');ctx.fillStyle=dark;ctx.fillRect(-h.r*1.5,-h.r*1.5,h.r*3,h.r*3);
+  ctx.scale(1,.68);ctx.rotate(-G.time*.85-h.phase);ctx.lineWidth=1.2;
+  for(let arm=0;arm<3;arm++){ctx.beginPath();for(let i=0;i<=60;i++){const f=i/60,a=f*TAU*1.5+arm*TAU/3,r=4+f*h.r*1.25,x=Math.cos(a)*r,y=Math.sin(a)*r;if(!i)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.strokeStyle=arm===0?'#b1a1db85':'#7b9fc069';ctx.stroke();}
+  ellipse(0,0,h.r*.30,h.r*.30,'#11162ca6');
+ }
+ ctx.restore();
+}
+function drawBoat(){
+ const bob=Math.sin(ambient*2.1)*1.8,y=boat.y+bob;
+ glow(boat.x,y+5,55,'aqua',.14);ellipse(boat.x,y+17,32,7,'#b1ebdf0a');
+ ctx.save();ctx.translate(boat.x,y+25);ctx.scale(1,-.37);ctx.globalAlpha=.12;ctx.fillStyle='#b8e6d9';ctx.beginPath();ctx.moveTo(-28,0);ctx.quadraticCurveTo(0,27,30,-2);ctx.quadraticCurveTo(1,10,-28,0);ctx.fill();ctx.restore();
+ ctx.save();ctx.translate(boat.x,y);ctx.rotate(boat.angle);
+ if(boat.invincible>0)ctx.globalAlpha=.42+.58*(.5+.5*Math.sin(G.time*30));
+ const body=ctx.createLinearGradient(0,-7,0,14);body.addColorStop(0,'#d7eee0');body.addColorStop(.35,'#799f9d');body.addColorStop(1,'#224d62');
+ ctx.shadowColor='#8ee9df';ctx.shadowBlur=12;ctx.fillStyle=body;ctx.strokeStyle='#c1f4e2';ctx.lineWidth=1.25;ctx.beginPath();ctx.moveTo(-29,-4);ctx.bezierCurveTo(-17,5,17,8,31,-7);ctx.bezierCurveTo(21,19,-14,20,-29,-4);ctx.fill();ctx.stroke();ctx.shadowBlur=0;
+ ctx.strokeStyle='#254754';ctx.beginPath();ctx.moveTo(-14,3);ctx.lineTo(-10,9);ctx.moveTo(0,5);ctx.lineTo(0,11);ctx.moveTo(13,4);ctx.lineTo(10,10);ctx.stroke();
+ // 暖色船灯与一叶轻帆。
+ ctx.strokeStyle='#c1bb91';ctx.beginPath();ctx.moveTo(18,2);ctx.lineTo(18,-18);ctx.stroke();ctx.fillStyle='#fff0bb';ctx.shadowColor='#ffd88a';ctx.shadowBlur=12;ctx.fillRect(14,-18,8,9);ctx.shadowBlur=0;ctx.strokeStyle='#ae966d';ctx.strokeRect(14,-18,8,9);
+ ctx.fillStyle='#d4ece287';ctx.beginPath();ctx.moveTo(-4,-27);ctx.bezierCurveTo(-16,-19,-15,-9,-4,-4);ctx.closePath();ctx.fill();ctx.strokeStyle='#b8e1d0';ctx.beginPath();ctx.moveTo(-4,-29);ctx.lineTo(-4,5);ctx.stroke();ctx.restore();
+ glow(boat.x+18,y-14,39,'gold',.40);glow(boat.x+18,y+28,28,'gold',.14);
+}
+function drawLotus(b){
+ const f=b.age/2.6,open=1-Math.pow(1-clamp(b.age/1.2,0,1),3),alpha=Math.sin(Math.PI*Math.min(1,f*1.18));
+ glow(b.x,b.y,b.r*(.35+open*.8),'pink',alpha*.15);glow(b.x,b.y,b.r*.65,'aqua',alpha*.18);
+ ctx.save();ctx.translate(b.x,b.y);ctx.scale(1,.72);ctx.globalCompositeOperation='lighter';
+ ctx.strokeStyle='rgba(195,239,236,'+(alpha*.65)+')';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(0,0,b.r*open,0,TAU);ctx.stroke();
+ for(let layer=0;layer<3;layer++){
+  const r=b.r*(1-layer*.24)*open,petal=ctx.createLinearGradient(0,0,0,-Math.max(1,r));petal.addColorStop(0,'#b6fff131');petal.addColorStop(.5,layer%2?'#d6b6ee48':'#b4e7e649');petal.addColorStop(1,'#f3d5ff12');
+  for(let i=0;i<9;i++){ctx.save();ctx.rotate(i*TAU/9+layer*.32+b.age*.045);ctx.globalAlpha=alpha*(.65-layer*.1);ctx.fillStyle=petal;ctx.strokeStyle=layer===2?'#caffeea6':'#d9b9f08c';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(-r*.42,-r*.28,-r*.27,-r*.83,0,-r);ctx.bezierCurveTo(r*.27,-r*.83,r*.42,-r*.28,0,0);ctx.globalCompositeOperation='source-over';ctx.fill();ctx.globalCompositeOperation='lighter';ctx.stroke();ctx.restore();}
+ }
+ ctx.restore();
+}
+function drawParticles(){ctx.save();ctx.globalCompositeOperation='lighter';for(const p of particles){const a=p.life/p.maxLife;ctx.globalAlpha=a*.75;ctx.fillStyle=p.color==='gold'?'#ffe2a2':p.color==='pink'?'#deb3ed':'#b1efe4';ctx.beginPath();ctx.arc(p.x,p.y,Math.max(.2,p.size*a),0,TAU);ctx.fill();}ctx.restore();}
+function render(){
+ ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);ctx.save();
+ if(G.shake>0)ctx.translate(rand(-1,1)*4*G.shake/.2,rand(-1,1)*3*G.shake/.2);
+ drawBackground();drawRipples();for(const h of hazards)drawHazard(h);for(const s of fragments)drawStar(s);for(const b of blooms)drawLotus(b);drawBoat();drawParticles();
+ for(const l of labels){ctx.globalAlpha=Math.max(0,1-l.age/1.1);ctx.fillStyle=l.color;ctx.font='13px "Microsoft YaHei",sans-serif';ctx.textAlign='center';ctx.fillText(l.text,l.x,l.y);}ctx.globalAlpha=1;
+ ctx.restore();if(G.flash>0){ctx.fillStyle='rgba(213,236,246,'+G.flash+')';ctx.fillRect(0,0,W,H);}
+}
+function frame(now){
+ // 子步进避免低帧率穿过障碍；正常 30/60/120Hz 具有一致游戏速度。
+ const dt=Math.min(.1,Math.max(0,(now-lastTime)/1000));lastTime=now;
+ if(G.state!=='paused'){ambient+=dt*(reduced?.3:1);if(G.state==='playing'){let remaining=dt;while(remaining>0){const step=Math.min(remaining,1/120);update(step);remaining-=step;}}else if(G.state==='gameover')updateEffects(dt);}
+ render();requestAnimationFrame(frame);
+}
+
+// Pointer Events 同时覆盖鼠标、触摸和触控笔；坐标直接采用 viewport CSS 像素。
+function steer(e){if(G.state!=='playing')return;input.x=clamp(e.clientX,22,W-22);input.y=clamp(e.clientY,lakeTop,bottom);input.active=true;}
+canvas.addEventListener('pointerdown',e=>{if(G.state!=='playing'||(input.pointerId!==null&&input.pointerId!==e.pointerId))return;unlockAudio();input.pointerId=e.pointerId;canvas.setPointerCapture(e.pointerId);steer(e);});
+canvas.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.pointerId===input.pointerId)steer(e);});
+function releasePointer(e){if(e.pointerId!==input.pointerId)return;if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);input.pointerId=null;}
+canvas.addEventListener('pointerup',releasePointer);canvas.addEventListener('pointercancel',e=>{releasePointer(e);input.active=false;});
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+const moveKeys=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
+window.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.code==='KeyP'&&!e.repeat){e.preventDefault();togglePause();return;}if(moveKeys.has(e.code)&&G.state==='playing'){e.preventDefault();input.keys.add(e.code);unlockAudio();}});
+window.addEventListener('keyup',e=>input.keys.delete(e.code));
+window.addEventListener('blur',()=>{if(G.state==='playing')changeState('paused');else resetInput();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.state==='playing')changeState('paused');});
+window.addEventListener('resize',resize);
+$('startButton').addEventListener('click',startGame);$('restartButton').addEventListener('click',startGame);$('resumeButton').addEventListener('click',togglePause);$('pauseButton').addEventListener('click',togglePause);
+$('soundButton').addEventListener('click',()=>{muted=!muted;$('soundButton').setAttribute('aria-pressed',String(muted));$('soundButton').setAttribute('aria-label',muted?'开启声音':'静音');$('soundIcon').setAttribute('d',muted?'M16 9l6 6M22 9l-6 6':'M15 8q5 4 0 8M18 5q8 7 0 14');if(master)master.gain.setTargetAtTime(muted?0:.18,audio.currentTime,.04);if(!muted)unlockAudio();});
+if(!ctx){$('startButton').disabled=true;$('startButton').textContent='请使用支持 Canvas 的浏览器';}else{glows.aqua=makeGlow('#a4f1e4');glows.gold=makeGlow('#ffe0a1');glows.pink=makeGlow('#c6a0e0');resize();updateHUD();$('startButton').focus({preventScroll:true});lastTime=performance.now();requestAnimationFrame(frame);}
+</script>
+</body>
+</html>
